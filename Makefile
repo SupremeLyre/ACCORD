@@ -20,8 +20,8 @@ help:
 setup: image openvins binding weights xfeat
 
 image:
-	docker build -f docker/Dockerfile.base -t accord/standalone-gpu:latest .
-	docker build -f docker/Dockerfile.dense -t accord/dense-gpu:latest .
+	docker build $(DOCKER_BUILD_ARGS) -f docker/Dockerfile.base -t accord/standalone-gpu:latest .
+	docker build $(DOCKER_BUILD_ARGS) -f docker/Dockerfile.dense -t accord/dense-gpu:latest .
 
 rviz2-image:
 	docker build -f docker/Dockerfile.rviz2 -t accord/rviz2:humble .

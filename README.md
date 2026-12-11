@@ -16,14 +16,29 @@ The run prints the viewer's address (http://localhost:9090/...) and ends with it
 
 ## Setup
 
-Linux, Docker with the [NVIDIA container toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/),
-an NVIDIA GPU (6 GB for DA3-Base, 24 GB for DA3-Giant), about 30 GB of disk, and `git`, `make` and Python 3 on the host.
-Nothing else is installed on the host: everything runs in the image.
+The Linux host needs an NVIDIA driver that reports CUDA 13.2 or newer in `nvidia-smi`, Docker with the
+[NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/), about 30 GB of disk,
+and `git`, `make` and Python 3. The image provides CUDA 13.2.1 and PyTorch 2.13 with Blackwell (`sm_120`) support.
+CUDA and PyTorch run inside the container, independently of the host's CUDA Toolkit version.
 
 ```bash
 git clone --recursive https://github.com/be2rlab/ACCORD.git && cd ACCORD
 make setup                      # image, OpenVINS, its Python binding, DA3-Giant weights, XFeat (about an hour, once)
-make weights MODEL=base         # a smaller model for a smaller GPU (Default Giant)
+```
+
+For a 16 GB RTX 5080, use DA3-Base (6 GB). The default DA3-Giant needs 24 GB.
+
+```bash
+make setup MODEL=base
+make euroc SEQS=V1_01_easy
+./accord run V1_01_easy --weights thirdparty/da3_weights/base --viz
+```
+
+If HTTPS downloads during the build need a proxy bound to the Linux host's loopback address, export its URL
+as `https_proxy` and pass it through to Docker.
+
+```bash
+make image DOCKER_BUILD_ARGS='--network=host --build-arg https_proxy'
 ```
 
 ## Data
